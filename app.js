@@ -210,8 +210,15 @@ function annotate(s,n){
  hits.push([at,str.trimEnd().length,id])
  })
  hits.sort((a,b)=>b[0]-a[0])
- // Las expresiones deben fluir con el párrafo para mantener la puntuación junto a la palabra.
- for(let [at,len,id] of hits)s=s.slice(0,at)+'<span role="button" tabindex="0" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.click()}" class="phrase" data-id="'+id+'" onclick="event.stopPropagation();explain('+id+')" aria-pressed="false">'+s.slice(at,at+len)+'</span>'+s.slice(at+len)
+ // El marcado fluye con el texto. Solo se mantiene indivisible la última palabra con sus signos.
+ for(const [at,len,id] of hits){
+  const end=at+len
+  const signs=s.slice(end).match(/^[.,;:!?…»”’)\]]+/u)?.[0]||''
+  const words=s.slice(at,end)
+  const label=signs?words.replace(/\S+$/u,last=>'<span class="word-end">'+last+signs+'</span>'):words
+  const open='<span class="phrase" data-id="'+id+'" role="button" tabindex="0" aria-pressed="false" onclick="event.stopPropagation();explain('+id+')" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.click()}">'
+  s=s.slice(0,at)+open+label+'</span>'+s.slice(end+signs.length)
+ }
  return s
 }
 function clearMarks(){
