@@ -77,7 +77,7 @@ if(mode===3){let [q,...opts]=[['¿Qué expresa «diera»?','Una oferta hipotéti
 let correct=opts[0];opts.push(...opts.splice(0,(p+1)%3));content+='<h3>'+q+'</h3>'+opts.map(o=>'<p><button onclick="answer('+(o===correct)+')">'+o+'</button></p>').join('')+'<div id="feedback"></div>'}
 put('notes',content);if(mode===0)put('zoom',hintText())}
 function answer(ok){put('feedback',ok?'Correcto. '+(closeRead[part%3][[4,1,3][part%3]])+'<p><button onclick="change((part+1)%(book?6:3))">Siguiente reto →</button></p>':'Revisa el pasaje y prueba otra vez.')}
-function line(i){clearMarks();$('notes').scrollTop=0;if(mode!==0)tool(0);put('zoom','<small>Versos '+(i-i%2+1)+'–'+(i-i%2+2)+'</small><p>'+closeRead[Math.floor(i/12)][Math.floor(i%12/2)]+'</p>');document.querySelectorAll('article span').forEach(e=>e.classList.toggle('focus',Math.floor((Number(e.firstChild.textContent)-1)/2)===Math.floor(i/2)));if(innerWidth<=850)$('zoom').scrollIntoView()}
+function line(i){clearMarks();$('notes').scrollTop=0;if(mode!==0)tool(0);put('zoom','<small>Versos '+(i-i%2+1)+'–'+(i-i%2+2)+'</small><p>'+closeRead[Math.floor(i/12)][Math.floor(i%12/2)]+'</p>');document.querySelectorAll('article > span').forEach(e=>e.classList.toggle('focus',Math.floor((Number(e.firstChild.textContent)-1)/2)===Math.floor(i/2)));if(innerWidth<=850)$('zoom').scrollIntoView()}
 function pulse(){stop();audio();for(let i=0;i<13;i++)timers.push(setTimeout(()=>{tone(i===0||i===8?76:69,.23);put('count',i<8?(i+1)+' / 8':(i-7)+' / 5')},i*385))}
 function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('draft').value],{type:'text/plain'}));a.download=book?'Notas-Maese-Perez.txt':'Notas-Rima-XXV.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
@@ -210,7 +210,8 @@ function annotate(s,n){
  hits.push([at,str.trimEnd().length,id])
  })
  hits.sort((a,b)=>b[0]-a[0])
- for(let [at,len,id] of hits)s=s.slice(0,at)+'<button class="phrase" data-id="'+id+'" onclick="event.stopPropagation();explain('+id+')" aria-pressed="false">'+s.slice(at,at+len)+'</button>'+s.slice(at+len)
+ // Las expresiones deben fluir con el párrafo para mantener la puntuación junto a la palabra.
+ for(let [at,len,id] of hits)s=s.slice(0,at)+'<span role="button" tabindex="0" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.click()}" class="phrase" data-id="'+id+'" onclick="event.stopPropagation();explain('+id+')" aria-pressed="false">'+s.slice(at,at+len)+'</span>'+s.slice(at+len)
  return s
 }
 function clearMarks(){
